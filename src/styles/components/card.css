@@ -3,6 +3,9 @@
     background-color: var(--color-paper);
     border-radius: calc(var(--border-radius) * 2);
     border: var(--border);
+    /* Skip rendering offscreen cards on pages with hundreds of SVGs. */
+    contain-intrinsic-size: auto 20rem;
+    content-visibility: auto;
     display: flex;
     flex-flow: column;
     gap: var(--spacing);

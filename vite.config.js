@@ -4,9 +4,9 @@ import { resolve } from 'path';
 export default defineConfig({
   build: {
     rollupOptions: {
+      // content.js is built separately by vite.content.config.js.
       input: {
         background: resolve(__dirname, 'src/background.js'),
-        content: resolve(__dirname, 'src/content.js'),
         manager: resolve(__dirname, 'src/svg-core/manager.js'),
         styles: resolve(__dirname, 'src/styles.css'),
       },

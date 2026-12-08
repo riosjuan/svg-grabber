@@ -44,10 +44,10 @@ const getOrCreateDefs = (svgNode) => {
 
 /**
  * Copies elements referenced by `<use href="#id">` or `url(#id)` from the
- * source document into the cloned SVG, so it renders as a standalone file.
+ * source document or shadow root into the cloned SVG, so it renders as a standalone file.
  * Returns false when a <use> reference cannot be resolved.
  */
-export const inlineLocalReferences = (clonedNode, sourceDocument) => {
+export const inlineLocalReferences = (clonedNode, sourceRoot) => {
   if (hasExternalUseReference(clonedNode)) return false;
 
   const unresolvableIds = new Set();
@@ -63,7 +63,7 @@ export const inlineLocalReferences = (clonedNode, sourceDocument) => {
     for (const { id, isRequired } of missingReferences) {
       if (hasElementWithId(clonedNode, id)) continue;
 
-      const referencedElement = sourceDocument?.getElementById(id);
+      const referencedElement = sourceRoot?.getElementById?.(id);
       if (!referencedElement || referencedElement.namespaceURI !== SVG_NS) {
         if (isRequired) return false;
         unresolvableIds.add(id);

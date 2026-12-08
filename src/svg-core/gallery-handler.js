@@ -38,11 +38,32 @@ const createSvgPreview = (svg) => {
   return image;
 };
 
-const createSvgCard = (svg, sender, index) => {
+// Unique file names: the SVG's own name, else the site, plus a suffix on clashes.
+const createFilenames = (items, sourceLabel) => {
+  const usedNames = new Set();
+  return items.map(({ name }, index) => {
+    const baseName =
+      (name && toSafeFilename(name, '')) || `${toSafeFilename(sourceLabel)}-${index}`;
+    let filename = baseName;
+    for (let suffix = 2; usedNames.has(filename); suffix += 1) {
+      filename = `${baseName}-${suffix}`;
+    }
+    usedNames.add(filename);
+    return `${filename}.svg`;
+  });
+};
+
+const getCountText = (count, failedCount) => {
+  const countText = count === 0 ? 'No SVGs found 🙃' : `${count} SVGs`;
+  if (!failedCount) return countText;
+  return `${countText} · ${failedCount} could not be loaded`;
+};
+
+const createSvgCard = (svg, filename, index) => {
   const element = document.createElement('div');
   element.classList.add('card');
   element.dataset.rawSvg = svg;
-  element.dataset.filename = `${toSafeFilename(sender)}-${index}.svg`;
+  element.dataset.filename = filename;
 
   const content = document.createElement('div');
   content.classList.add('card__content');
@@ -139,28 +160,33 @@ const showCopyButtonFeedback = (button) => {
   button.dataset.resetTimeoutId = String(timeoutId);
 };
 
-export const setSvgUrl = (data, sender, pageUrl) => {
+export const setSvgUrl = (data, sender, pageUrl, failedCount = 0) => {
   const { senderLink, senderTextSecondary, svgGallery, svgCount, controls } = getElements();
   let sourceLabel = sender;
 
   if (senderLink) {
     senderLink.textContent = pageUrl.replace(/\/$/, '');
     senderLink.href = pageUrl;
+    // The visible text may be truncated; expose the full URL on hover.
+    senderLink.title = pageUrl;
   }
   if (senderTextSecondary) {
     sourceLabel = getSourceLabelFromUrl(pageUrl, pageUrl);
     senderTextSecondary.textContent = sourceLabel;
   }
-  if (svgCount) svgCount.textContent = `${data.length} SVGs`;
+  // Accept plain strings too, from any older message format.
+  const items = data
+    .map((item) => (typeof item === 'string' ? { svg: item, name: '' } : item))
+    .filter((item) => typeof item?.svg === 'string');
+  if (svgCount) svgCount.textContent = getCountText(items.length, failedCount);
 
   if (svgGallery) svgGallery.innerHTML = '';
 
-  if (data.length === 0) {
-    if (svgCount) svgCount.textContent = `No SVGs found 🙃`;
-  } else {
-    data.forEach((svg, index) => {
+  if (items.length > 0) {
+    const filenames = createFilenames(items, sourceLabel);
+    items.forEach(({ svg }, index) => {
       if (svgGallery) {
-        const card = createSvgCard(svg, sourceLabel, index);
+        const card = createSvgCard(svg, filenames[index], index);
         svgGallery.appendChild(card);
       }
     });

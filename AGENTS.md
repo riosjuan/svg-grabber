@@ -21,6 +21,7 @@ Follow these conventions unless the user explicitly asks otherwise.
 - `public/manifest.json`: extension manifest and permissions.
 - `public/svg-grabber.html`: extension UI page.
 - `vite.config.js`: build entries and static copy setup.
+- `vite.content.config.js`: separate IIFE build for the injected `content.js`.
 
 ## Build, Lint, Format, and Test Commands
 Run commands from the repository root.

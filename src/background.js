@@ -1,4 +1,3 @@
-const OPEN_NEW_TAB_MESSAGE_TYPE = 'open_new_tab';
 const GET_SVGS_MESSAGE_TYPE = 'get_svgs';
 const VIEW_PAGE = 'svg-grabber.html';
 const REQUEST_ID_PARAM = 'request';
@@ -20,35 +19,76 @@ const showInjectionError = async (tabId) => {
   }
 };
 
-// Listen for clicks on the browser action
-chrome.action.onClicked.addListener(async (tab) => {
-  if (!tab?.id) return;
-
+// Injects into every frame we may access; falls back to the top frame alone.
+const injectContentScript = async (tabId) => {
   try {
-    await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      files: ['content.js'],
-    });
+    const target = { tabId, allFrames: true };
+    await chrome.scripting.executeScript({ target, files: ['content.js'] });
+    return target;
   } catch (error) {
-    // Restricted pages (chrome://, the Web Store, PDFs) reject injection.
-    console.warn(`Cannot inject into ${tab.url || 'this tab'}: ${error.message}`);
-    await showInjectionError(tab.id);
+    console.warn(`Injecting into all frames failed, using the top frame: ${error.message}`);
+    const target = { tabId };
+    await chrome.scripting.executeScript({ target, files: ['content.js'] });
+    return target;
   }
-});
+};
 
-const openGallery = async (data, senderTab) => {
+const collectFromFrames = async (target) => {
+  const results = await chrome.scripting.executeScript({
+    target,
+    func: () => globalThis.svgGrabberCollect?.(),
+  });
+
+  // Top frame first, then de-duplicate SVGs found in several frames.
+  const frameResults = results
+    .sort((a, b) => (a.frameId === 0 ? -1 : b.frameId === 0 ? 1 : 0))
+    .map(({ result }) => result)
+    .filter((result) => result && Array.isArray(result.svgs));
+
+  const seenSVGs = new Set();
+  const svgs = frameResults
+    .flatMap((result) => result.svgs)
+    .filter(({ svg }) => typeof svg === 'string' && !seenSVGs.has(svg) && seenSVGs.add(svg));
+  const failedCount = frameResults.reduce((sum, result) => sum + (result.failedCount || 0), 0);
+
+  return { svgs, failedCount };
+};
+
+const openGallery = async ({ svgs, failedCount }, sourceTab) => {
   const requestId = crypto.randomUUID();
   pendingRequests.set(requestId, {
-    data,
-    sender: senderTab.title || senderTab.url,
-    pageUrl: senderTab.url,
+    data: svgs,
+    failedCount,
+    sender: sourceTab.title || sourceTab.url,
+    pageUrl: sourceTab.url,
   });
   setTimeout(() => pendingRequests.delete(requestId), PENDING_REQUEST_TTL);
 
   const url = new URL(chrome.runtime.getURL(VIEW_PAGE));
   url.searchParams.set(REQUEST_ID_PARAM, requestId);
-  await chrome.tabs.create({ url: url.href, index: senderTab.index + 1 });
+  await chrome.tabs.create({ url: url.href, index: sourceTab.index + 1 });
 };
+
+// Listen for clicks on the browser action
+chrome.action.onClicked.addListener(async (tab) => {
+  if (!tab?.id) return;
+
+  let target;
+  try {
+    target = await injectContentScript(tab.id);
+  } catch (error) {
+    // Restricted pages (chrome://, the Web Store, PDFs) reject injection.
+    console.warn(`Cannot inject into ${tab.url || 'this tab'}: ${error.message}`);
+    await showInjectionError(tab.id);
+    return;
+  }
+
+  try {
+    await openGallery(await collectFromFrames(target), tab);
+  } catch (error) {
+    console.error('Failed to collect SVGs or open the gallery tab.', error);
+  }
+});
 
 const takePendingRequest = (requestId) => {
   const request = pendingRequests.get(requestId);
@@ -58,22 +98,6 @@ const takePendingRequest = (requestId) => {
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   const type = request?.message?.type;
-
-  if (type === OPEN_NEW_TAB_MESSAGE_TYPE) {
-    const { data } = request.message;
-    if (!Array.isArray(data) || !sender.tab) {
-      sendResponse({ error: 'Invalid open_new_tab message.' });
-      return false;
-    }
-
-    openGallery(data, sender.tab)
-      .then(() => sendResponse({ success: true }))
-      .catch((error) => {
-        console.error('Failed to open the gallery tab.', error);
-        sendResponse({ error: error.message });
-      });
-    return true; // Indicates that the response is asynchronous
-  }
 
   if (type === GET_SVGS_MESSAGE_TYPE) {
     const pending = takePendingRequest(request.message.requestId);

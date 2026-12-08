@@ -59,6 +59,32 @@ export const removeWhitespaceNodes = (svgNode) => {
   }
 };
 
+const PAINT_DEFAULTS = { fill: 'rgb(0, 0, 0)', stroke: 'none' };
+const CURRENT_COLOR_PATTERN = /currentcolor/i;
+
+// Copies paint the page applies through CSS onto the clone's root, so the
+// SVG keeps its colors (including currentColor) once it leaves the page.
+export const applyInheritedPaint = (sourceNode, clonedNode) => {
+  try {
+    isSVGElement(clonedNode);
+    if (!sourceNode.isConnected || sourceNode.ownerDocument !== document) return;
+
+    const computedStyle = window.getComputedStyle(sourceNode);
+    Object.entries(PAINT_DEFAULTS).forEach(([property, defaultValue]) => {
+      const value = computedStyle.getPropertyValue(property);
+      if (!clonedNode.hasAttribute(property) && value && value !== defaultValue) {
+        clonedNode.setAttribute(property, value);
+      }
+    });
+
+    if (!clonedNode.hasAttribute('color') && CURRENT_COLOR_PATTERN.test(clonedNode.outerHTML)) {
+      clonedNode.setAttribute('color', computedStyle.getPropertyValue('color'));
+    }
+  } catch (error) {
+    console.error('Error applying inherited paint:', error);
+  }
+};
+
 export const removeStyleAttribute = (svgNode) => {
   try {
     isSVGElement(svgNode);

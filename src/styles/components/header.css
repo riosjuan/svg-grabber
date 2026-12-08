@@ -34,8 +34,13 @@
     }
   }
 
+  /* Long URLs take the free space and truncate instead of wrapping. */
   .header__source-page {
-    overflow-wrap: anywhere;
+    flex: 1 1 0;
+    min-inline-size: 12ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .header__divider {

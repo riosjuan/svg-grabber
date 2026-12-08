@@ -29,11 +29,11 @@ const setupDownloadAllButton = () => {
 
   downloadAllButton.addEventListener('click', () => {
     const zip = new JSZip();
+    const safeLabel = sanitizeFilename(lastSourceLabel) || DEFAULT_NAME;
     document.querySelectorAll('.card').forEach((card, index) => {
-      const safeLabel = sanitizeFilename(lastSourceLabel) || DEFAULT_NAME;
-      const rawSvg = card.dataset.rawSvg;
+      const { rawSvg, filename } = card.dataset;
       if (rawSvg) {
-        zip.file(`${safeLabel}-${index}.svg`, rawSvg);
+        zip.file(filename || `${safeLabel}-${index}.svg`, rawSvg);
       }
     });
 
@@ -90,7 +90,7 @@ const loadSvgs = async () => {
     }
 
     lastSourceLabel = getSourceLabel(response.pageUrl);
-    setSvgUrl(response.data, response.sender, response.pageUrl);
+    setSvgUrl(response.data, response.sender, response.pageUrl, response.failedCount);
   } catch (error) {
     console.error('Failed to load SVGs from the background script.', error);
     showLoadError();
