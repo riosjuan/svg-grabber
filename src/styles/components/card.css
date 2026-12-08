@@ -20,9 +20,10 @@
     border-radius: calc(var(--border-radius) * calc(var(--spacing) / 2));
     padding: var(--spacing);
 
-    svg {
+    img {
       aspect-ratio: 1;
       height: 100%;
+      object-fit: contain;
       width: 100%;
     }
   }

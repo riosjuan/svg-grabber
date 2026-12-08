@@ -3,6 +3,7 @@ import prettier from 'eslint-config-prettier';
 
 const browserGlobals = {
   Blob: 'readonly',
+  CSS: 'readonly',
   DOMParser: 'readonly',
   FileReader: 'readonly',
   HTMLAnchorElement: 'readonly',

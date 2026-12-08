@@ -23,46 +23,18 @@ const getElements = () => ({
   previewControls: document.querySelector('.slider'),
 });
 
-const sanitizeSvgForPreview = (svg) => {
-  try {
-    const parser = new DOMParser();
-    const svgDoc = parser.parseFromString(svg, 'image/svg+xml');
-    const svgElement = svgDoc.documentElement;
+const SVG_DATA_URL_PREFIX = 'data:image/svg+xml;charset=utf-8,';
+const PREVIEW_ALT_TEXT = 'SVG preview';
 
-    if (svgElement.tagName === 'parsererror') {
-      return '';
-    }
-
-    svgElement.querySelectorAll('script, foreignObject').forEach((node) => {
-      node.remove();
-    });
-
-    const walker = svgDoc.createTreeWalker(svgElement, NodeFilter.SHOW_ELEMENT);
-    let currentNode = walker.currentNode;
-
-    while (currentNode) {
-      Array.from(currentNode.attributes).forEach((attribute) => {
-        if (/^on/i.test(attribute.name)) {
-          currentNode.removeAttribute(attribute.name);
-          return;
-        }
-
-        if (
-          (attribute.name === 'href' || attribute.name === 'xlink:href') &&
-          /^\s*javascript:/i.test(attribute.value)
-        ) {
-          currentNode.removeAttribute(attribute.name);
-        }
-      });
-
-      currentNode = walker.nextNode();
-    }
-
-    return svgElement.outerHTML;
-  } catch (error) {
-    console.error('Failed to sanitize SVG for preview:', error);
-    return '';
-  }
+// Rendering through <img> sandboxes page-derived SVG: no scripts, no external
+// requests, and no styles or ids leaking into the gallery page.
+const createSvgPreview = (svg) => {
+  const image = document.createElement('img');
+  image.src = `${SVG_DATA_URL_PREFIX}${encodeURIComponent(svg)}`;
+  image.alt = PREVIEW_ALT_TEXT;
+  image.decoding = 'async';
+  image.loading = 'lazy';
+  return image;
 };
 
 const createSvgCard = (svg, sender, index) => {
@@ -73,7 +45,7 @@ const createSvgCard = (svg, sender, index) => {
 
   const content = document.createElement('div');
   content.classList.add('card__content');
-  content.innerHTML = sanitizeSvgForPreview(svg);
+  content.append(createSvgPreview(svg));
 
   const actions = document.createElement('div');
   actions.classList.add('card__actions');

@@ -1,4 +1,9 @@
-import { optimizeSVG, processExternalSVGs, processInlineSVGs } from './svg-processor';
+import {
+  optimizeSVG,
+  processExternalSVGs,
+  processInlineSVGs,
+  serializeSVGNode,
+} from './svg-processor';
 
 // Main function to process SVGs
 const processSVGs = async () => {
@@ -11,7 +16,7 @@ const processSVGs = async () => {
 
     // Combine and process all SVGs
     const allSVGs = [...inlineSVGs, ...externalSVGs];
-    const processedSVGs = allSVGs.map((svg) => optimizeSVG(svg.outerHTML));
+    const processedSVGs = allSVGs.map((svg) => optimizeSVG(serializeSVGNode(svg)));
 
     console.log('Processed SVG codes:', processedSVGs);
 

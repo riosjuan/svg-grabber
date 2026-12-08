@@ -1,10 +1,11 @@
-import { ERROR_NOT_SVG_ELEMENT, hasUseElement, isSVGElement } from './checkers';
+import { ERROR_NOT_SVG_ELEMENT, isSVGElement } from './checkers';
 import { serializeSVGNode } from './helpers';
 import {
   convertDimensionsToViewBox,
   removeClassAttribute,
   removeStyleAttribute,
 } from './modifiers';
+import { inlineLocalReferences } from './references';
 
 const EXTERNAL_SVG_FETCH_CONCURRENCY = 8;
 
@@ -31,12 +32,15 @@ export const removeDuplicateSVGs = (svgNodes) => {
 const processSVGNode = (node) => {
   try {
     isSVGElement(node);
-    if (hasUseElement(node)) {
-      return null; // Skip SVGs with <use> elements
-    }
     const clonedNode = node.cloneNode(true);
+    if (!inlineLocalReferences(clonedNode, node.ownerDocument)) {
+      return null; // Skip SVGs whose <use> targets cannot be resolved
+    }
     convertDimensionsToViewBox(clonedNode);
-    removeClassAttribute(clonedNode);
+    // Embedded <style> rules usually target classes, so keep them in that case.
+    if (!clonedNode.querySelector('style')) {
+      removeClassAttribute(clonedNode);
+    }
     removeStyleAttribute(clonedNode);
     return clonedNode;
   } catch (error) {

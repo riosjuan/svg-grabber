@@ -28,11 +28,6 @@ const setupDownloadAllButton = () => {
       const rawSvg = card.dataset.rawSvg;
       if (rawSvg) {
         zip.file(`${safeLabel}-${index}.svg`, rawSvg);
-        return;
-      }
-      const fallbackSvg = card.querySelector('svg')?.outerHTML;
-      if (fallbackSvg) {
-        zip.file(`${safeLabel}-${index}.svg`, fallbackSvg);
       }
     });
 

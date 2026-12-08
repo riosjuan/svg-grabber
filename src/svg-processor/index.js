@@ -1,2 +1,2 @@
-export { optimizeSVG } from './helpers';
+export { optimizeSVG, serializeSVGNode } from './helpers';
 export { processExternalSVGs, processInlineSVGs } from './processors';

@@ -4,7 +4,7 @@
   "name": "svg-grabber - Grab all the SVGs from any website",
   "short_name": "svg-grabber",
   "description": "Preview, download, or copy the code for any SVG icon or illustration, ready to use in Sketch, Figma, or Framer.",
-  "version": "2.3.4",
+  "version": "2.3.5",
   "background": {
     "service_worker": "background.js"
   },
@@ -20,11 +20,5 @@
     "48": "svg-grabber-48.png",
     "128": "svg-grabber-128.png"
   },
-  "permissions": ["activeTab", "scripting", "clipboardWrite"],
-  "web_accessible_resources": [
-    {
-      "resources": ["svg-grabber.html", "manager.js"],
-      "matches": ["https://*/*"]
-    }
-  ]
+  "permissions": ["activeTab", "scripting", "clipboardWrite"]
 }
