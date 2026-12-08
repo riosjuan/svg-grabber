@@ -1,6 +1,6 @@
 {
   "name": "svg-grabber",
-  "version": "2.3.5",
+  "version": "2.3.6",
   "description": "This is a Chrome extension to preview and download all the svg assets from a website.",
   "type": "module",
   "scripts": {

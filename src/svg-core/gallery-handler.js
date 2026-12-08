@@ -11,6 +11,7 @@ import {
 const COPY_BUTTON_FEEDBACK_DURATION = 1000;
 const COPY_TOOLTIP_TEXT = 'Copy SVG';
 const COPY_FEEDBACK_TEXT = 'Copied!';
+const COPY_ERROR_TEXT = 'Copy failed';
 const COPY_LABEL_FALLBACK_TEXT = 'Copy';
 const DOWNLOAD_TOOLTIP_TEXT = 'Download SVG';
 
@@ -54,7 +55,7 @@ const createFilenames = (items, sourceLabel) => {
 };
 
 const getCountText = (count, failedCount) => {
-  const countText = count === 0 ? 'No SVGs found 🙃' : `${count} SVGs`;
+  const countText = count === 0 ? 'No SVGs found 🙃' : `${count} ${count === 1 ? 'SVG' : 'SVGs'}`;
   if (!failedCount) return countText;
   return `${countText} · ${failedCount} could not be loaded`;
 };
@@ -95,7 +96,7 @@ const createSvgCard = (svg, filename, index) => {
   return element;
 };
 
-const showCopyButtonFeedback = (button) => {
+const showCopyButtonFeedback = (button, isSuccess = true) => {
   if (!button) return;
   const hintTooltip = button.dataset.tooltipId
     ? document.getElementById(button.dataset.tooltipId)
@@ -110,13 +111,13 @@ const showCopyButtonFeedback = (button) => {
     button.dataset.originalText = label.textContent;
   }
 
-  if (icon) {
-    icon.outerHTML = checkmarkIcon;
+  if (isSuccess) {
+    if (icon) icon.outerHTML = checkmarkIcon;
+    button.classList.add('is-success');
   }
 
-  button.classList.add('is-success');
   if (hintTooltip) {
-    hintTooltip.textContent = COPY_FEEDBACK_TEXT;
+    hintTooltip.textContent = isSuccess ? COPY_FEEDBACK_TEXT : COPY_ERROR_TEXT;
     hintTooltip.setAttribute('role', 'status');
     hintTooltip.setAttribute('aria-live', 'polite');
     hintTooltip.dataset.locked = 'true';
@@ -212,12 +213,14 @@ const copySvg = (event) => {
     return;
   }
 
-  navigator.clipboard
-    .writeText(rawSvg)
-    .then(() => {
-      showCopyButtonFeedback(copyButton);
-    })
-    .catch((err) => console.error('Failed to copy text: ', err));
+  // Promise.resolve keeps a missing clipboard API on the same failure path.
+  Promise.resolve()
+    .then(() => navigator.clipboard.writeText(rawSvg))
+    .then(() => showCopyButtonFeedback(copyButton))
+    .catch((err) => {
+      console.error('Failed to copy SVG to the clipboard.', err);
+      showCopyButtonFeedback(copyButton, false);
+    });
 };
 
 const downloadCardSvg = (event) => {

@@ -13,7 +13,6 @@
     font-family: var(--font-family);
     font-size: var(--text-normal);
     font-weight: var(--font-weight-regular);
-    letter-spacing: var(--letter-spacing);
     line-height: var(--line-height);
     text-rendering: optimizeLegibility;
   }
@@ -35,8 +34,9 @@
 
   :is(a, button) {
     touch-action: manipulation;
+    transition-duration: 0.1s;
     transition-property: background-color, border-color, box-shadow, filter, outline;
-    transition: 0.1s ease-out;
+    transition-timing-function: ease-out;
   }
 
   :is(a, button):where(:focus-visible) {

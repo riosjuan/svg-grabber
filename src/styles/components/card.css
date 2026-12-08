@@ -20,7 +20,7 @@
     display: flex;
     justify-content: center;
     background-color: var(--svg-preview-bg);
-    border-radius: calc(var(--border-radius) * calc(var(--spacing) / 2));
+    border-radius: var(--border-radius);
     padding: var(--spacing);
 
     img {
