@@ -4,10 +4,16 @@ import {
   convertDimensionsToViewBox,
   removeClassAttribute,
   removeStyleAttribute,
+  removeWhitespaceNodes,
 } from './modifiers';
 import { inlineLocalReferences } from './references';
 
 const EXTERNAL_SVG_FETCH_CONCURRENCY = 8;
+const NON_RENDERING_ELEMENTS = new Set(['defs', 'symbol', 'style', 'title', 'desc', 'metadata']);
+
+// Sprite containers only hold <symbol>/<defs> and render nothing on their own.
+const hasRenderableContent = (svgNode) =>
+  Array.from(svgNode.children).some((child) => !NON_RENDERING_ELEMENTS.has(child.localName));
 
 export const removeDuplicateSVGs = (svgNodes) => {
   if (!Array.isArray(svgNodes)) {
@@ -32,6 +38,7 @@ export const removeDuplicateSVGs = (svgNodes) => {
 const processSVGNode = (node) => {
   try {
     isSVGElement(node);
+    if (!hasRenderableContent(node)) return null;
     const clonedNode = node.cloneNode(true);
     if (!inlineLocalReferences(clonedNode, node.ownerDocument)) {
       return null; // Skip SVGs whose <use> targets cannot be resolved
@@ -42,6 +49,7 @@ const processSVGNode = (node) => {
       removeClassAttribute(clonedNode);
     }
     removeStyleAttribute(clonedNode);
+    removeWhitespaceNodes(clonedNode);
     return clonedNode;
   } catch (error) {
     console.error('Error processing SVG node:', error);

@@ -1,9 +1,15 @@
-import { saveAs } from 'file-saver';
 import JSZip from 'jszip';
-import { getSourceLabelFromUrl, sanitizeFilename, setupThemeToggle } from '../helpers';
-import { setSvgUrl, setupCopyButtons } from './gallery-handler';
+import {
+  downloadBlob,
+  getSourceLabelFromUrl,
+  sanitizeFilename,
+  setupThemeToggle,
+} from '../helpers';
+import { setSvgUrl, setupCardButtons, showLoadError } from './gallery-handler';
 
 const DEFAULT_NAME = 'collection';
+const GET_SVGS_MESSAGE_TYPE = 'get_svgs';
+const REQUEST_ID_PARAM = 'request';
 let lastSourceLabel = DEFAULT_NAME;
 
 const getSourceLabel = (pageUrl) => {
@@ -34,7 +40,7 @@ const setupDownloadAllButton = () => {
     zip
       .generateAsync({ type: 'blob' })
       .then((content) => {
-        saveAs(content, getZipName(lastSourceLabel));
+        downloadBlob(content, getZipName(lastSourceLabel));
       })
       .catch((error) => {
         console.error('Failed to generate SVG zip.', error);
@@ -65,19 +71,38 @@ const setupPreviewBackgroundControl = () => {
   });
 };
 
-// Listen for incoming messages from the background script
+// Ask the background script for the SVGs collected for this tab.
+const loadSvgs = async () => {
+  const requestId = new URLSearchParams(window.location.search).get(REQUEST_ID_PARAM);
+  if (!requestId) {
+    showLoadError();
+    return;
+  }
+
+  try {
+    const response = await chrome.runtime.sendMessage({
+      message: { type: GET_SVGS_MESSAGE_TYPE, requestId },
+    });
+    if (!response || !Array.isArray(response.data)) {
+      console.warn('No SVG data available for this request.', response?.error);
+      showLoadError();
+      return;
+    }
+
+    lastSourceLabel = getSourceLabel(response.pageUrl);
+    setSvgUrl(response.data, response.sender, response.pageUrl);
+  } catch (error) {
+    console.error('Failed to load SVGs from the background script.', error);
+    showLoadError();
+  }
+};
+
 const initializePage = () => {
   setupThemeToggle();
   setupDownloadAllButton();
-  setupCopyButtons();
+  setupCardButtons();
   setupPreviewBackgroundControl();
-
-  chrome.runtime.onMessage.addListener((message) => {
-    if (message.message === 'load_svgs') {
-      lastSourceLabel = getSourceLabel(message.pageUrl);
-      setSvgUrl(message.data, message.sender, message.pageUrl);
-    }
-  });
+  loadSvgs();
 };
 
 // Run initialization when the DOM is fully loaded

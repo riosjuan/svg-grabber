@@ -11,5 +11,6 @@ export const optimizeSVG = (svgString) => {
     console.error('optimizeSVG: Input is not a string');
     return svgString;
   }
-  return svgString.replace(/\s*(<|>)/g, '$1'); // Remove all whitespace
+  // Whitespace between elements is removed on the DOM by removeWhitespaceNodes.
+  return svgString.trim();
 };

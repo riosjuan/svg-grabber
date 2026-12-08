@@ -16,14 +16,14 @@ const processSVGs = async () => {
 
     // Combine and process all SVGs
     const allSVGs = [...inlineSVGs, ...externalSVGs];
-    const processedSVGs = allSVGs.map((svg) => optimizeSVG(serializeSVGNode(svg)));
-
-    console.log('Processed SVG codes:', processedSVGs);
+    // De-duplicate across inline and external sources.
+    const processedSVGs = [
+      ...new Set(allSVGs.map((svg) => optimizeSVG(serializeSVGNode(svg)))),
+    ];
 
     // Send message to background script
     chrome.runtime.sendMessage({
       message: { type: 'open_new_tab', data: processedSVGs },
-      url: 'svg-grabber.html',
     });
   } catch (error) {
     console.error('Error processing SVGs:', error);

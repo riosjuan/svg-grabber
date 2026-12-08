@@ -5,6 +5,7 @@
   "short_name": "svg-grabber",
   "description": "Preview, download, or copy the code for any SVG icon or illustration, ready to use in Sketch, Figma, or Framer.",
   "version": "2.3.5",
+  "minimum_chrome_version": "133",
   "background": {
     "service_worker": "background.js"
   },
@@ -20,5 +21,5 @@
     "48": "svg-grabber-48.png",
     "128": "svg-grabber-128.png"
   },
-  "permissions": ["activeTab", "scripting", "clipboardWrite"]
+  "permissions": ["activeTab", "scripting"]
 }

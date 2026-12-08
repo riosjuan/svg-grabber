@@ -1,63 +1,85 @@
+const OPEN_NEW_TAB_MESSAGE_TYPE = 'open_new_tab';
+const GET_SVGS_MESSAGE_TYPE = 'get_svgs';
+const VIEW_PAGE = 'svg-grabber.html';
+const REQUEST_ID_PARAM = 'request';
+const PENDING_REQUEST_TTL = 60 * 1000;
+const ERROR_BADGE_TEXT = '!';
+const ERROR_BADGE_COLOR = '#d93025';
+const ERROR_TITLE = 'svg-grabber cannot read this page';
+
+// Collected SVGs waiting for their gallery tab to ask for them.
+const pendingRequests = new Map();
+
+const showInjectionError = async (tabId) => {
+  try {
+    await chrome.action.setBadgeBackgroundColor({ tabId, color: ERROR_BADGE_COLOR });
+    await chrome.action.setBadgeText({ tabId, text: ERROR_BADGE_TEXT });
+    await chrome.action.setTitle({ tabId, title: ERROR_TITLE });
+  } catch (error) {
+    console.warn('Failed to show the injection error badge.', error);
+  }
+};
+
 // Listen for clicks on the browser action
 chrome.action.onClicked.addListener(async (tab) => {
-  // Execute content.js in the active tab
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    files: ['content.js'],
-  });
+  if (!tab?.id) return;
+
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ['content.js'],
+    });
+  } catch (error) {
+    // Restricted pages (chrome://, the Web Store, PDFs) reject injection.
+    console.warn(`Cannot inject into ${tab.url || 'this tab'}: ${error.message}`);
+    await showInjectionError(tab.id);
+  }
 });
 
+const openGallery = async (data, senderTab) => {
+  const requestId = crypto.randomUUID();
+  pendingRequests.set(requestId, {
+    data,
+    sender: senderTab.title || senderTab.url,
+    pageUrl: senderTab.url,
+  });
+  setTimeout(() => pendingRequests.delete(requestId), PENDING_REQUEST_TTL);
+
+  const url = new URL(chrome.runtime.getURL(VIEW_PAGE));
+  url.searchParams.set(REQUEST_ID_PARAM, requestId);
+  await chrome.tabs.create({ url: url.href, index: senderTab.index + 1 });
+};
+
+const takePendingRequest = (requestId) => {
+  const request = pendingRequests.get(requestId);
+  pendingRequests.delete(requestId);
+  return request;
+};
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.message.type === 'open_new_tab') {
-    (async () => {
-      const viewTabUrl = chrome.runtime.getURL('svg-grabber.html');
-      const data = request.message.data;
-      const title = sender.tab.title || sender.tab.url;
-      const pageUrl = sender.tab.url;
+  const type = request?.message?.type;
 
-      try {
-        const newTab = await chrome.tabs.create({ url: viewTabUrl });
-        const targetId = newTab.id;
+  if (type === OPEN_NEW_TAB_MESSAGE_TYPE) {
+    const { data } = request.message;
+    if (!Array.isArray(data) || !sender.tab) {
+      sendResponse({ error: 'Invalid open_new_tab message.' });
+      return false;
+    }
 
-        // Wait for the tab to be fully loaded
-        await new Promise((resolve) => {
-          const listener = (tabId, changeInfo) => {
-            if (tabId === targetId && changeInfo.status === 'complete') {
-              chrome.tabs.onUpdated.removeListener(listener);
-              resolve();
-            }
-          };
-          chrome.tabs.onUpdated.addListener(listener);
-        });
-
-        // Add a small delay to ensure content script is ready
-        await new Promise((resolve) => setTimeout(resolve, 200));
-
-        // Retry mechanism for sending message
-        const maxRetries = 3;
-        for (let i = 0; i < maxRetries; i++) {
-          try {
-            await chrome.tabs.sendMessage(targetId, {
-              message: 'load_svgs',
-              data: data,
-              sender: title,
-              pageUrl: pageUrl,
-            });
-            console.log('Message sent successfully');
-            sendResponse({ success: true });
-            return;
-          } catch (error) {
-            console.warn(`Attempt ${i + 1} failed: ${error.message}`);
-            if (i === maxRetries - 1) throw error;
-            await new Promise((resolve) => setTimeout(resolve, 200 * (i + 1)));
-          }
-        }
-      } catch (err) {
-        console.error('Failed to open new tab or send message: ', err);
-        sendResponse({ error: err.message });
-      }
-    })();
+    openGallery(data, sender.tab)
+      .then(() => sendResponse({ success: true }))
+      .catch((error) => {
+        console.error('Failed to open the gallery tab.', error);
+        sendResponse({ error: error.message });
+      });
     return true; // Indicates that the response is asynchronous
   }
+
+  if (type === GET_SVGS_MESSAGE_TYPE) {
+    const pending = takePendingRequest(request.message.requestId);
+    sendResponse(pending || { error: 'SVG request not found or expired.' });
+    return false;
+  }
+
   return false; // For other message types, we're not sending a response
 });

@@ -1,5 +1,6 @@
 import { checkmarkIcon, copyIcon, downloadIcon } from './icons';
 import {
+  downloadSvg,
   getSourceLabelFromUrl,
   hideTooltip,
   initTooltip,
@@ -39,9 +40,9 @@ const createSvgPreview = (svg) => {
 
 const createSvgCard = (svg, sender, index) => {
   const element = document.createElement('div');
-  const base64doc = btoa(unescape(encodeURIComponent(svg)));
   element.classList.add('card');
   element.dataset.rawSvg = svg;
+  element.dataset.filename = `${toSafeFilename(sender)}-${index}.svg`;
 
   const content = document.createElement('div');
   content.classList.add('card__content');
@@ -57,19 +58,18 @@ const createSvgCard = (svg, sender, index) => {
   copyButton.id = `copy-btn-${index}`;
   copyButton.innerHTML = copyIcon;
 
-  const downloadLink = document.createElement('a');
-  downloadLink.classList.add('btn', 'btn--icon');
-  downloadLink.download = `${toSafeFilename(sender)}-${index}.svg`;
-  downloadLink.href = `data:text/svg;base64,${base64doc}`;
-  downloadLink.setAttribute('aria-label', DOWNLOAD_TOOLTIP_TEXT);
-  downloadLink.id = `download-btn-${index}`;
-  downloadLink.innerHTML = downloadIcon;
+  const downloadButton = document.createElement('button');
+  downloadButton.classList.add('btn', 'btn--icon', 'download');
+  downloadButton.type = 'button';
+  downloadButton.setAttribute('aria-label', DOWNLOAD_TOOLTIP_TEXT);
+  downloadButton.id = `download-btn-${index}`;
+  downloadButton.innerHTML = downloadIcon;
 
   copyButton.dataset.tooltip = COPY_TOOLTIP_TEXT;
-  downloadLink.dataset.tooltip = DOWNLOAD_TOOLTIP_TEXT;
+  downloadButton.dataset.tooltip = DOWNLOAD_TOOLTIP_TEXT;
   initTooltip(copyButton);
-  initTooltip(downloadLink);
-  actions.append(downloadLink, copyButton);
+  initTooltip(downloadButton);
+  actions.append(downloadButton, copyButton);
   element.append(content, actions);
   return element;
 };
@@ -169,6 +169,13 @@ export const setSvgUrl = (data, sender, pageUrl) => {
   }
 };
 
+const LOAD_ERROR_TEXT = 'SVGs are no longer available. Click the extension icon on the page again.';
+
+export const showLoadError = () => {
+  const { svgCount } = getElements();
+  if (svgCount) svgCount.textContent = LOAD_ERROR_TEXT;
+};
+
 const copySvg = (event) => {
   const copyButton = event.target.closest('button.copy');
   const svgCard = event.target.closest('.card');
@@ -187,10 +194,24 @@ const copySvg = (event) => {
     .catch((err) => console.error('Failed to copy text: ', err));
 };
 
-export const setupCopyButtons = () => {
+const downloadCardSvg = (event) => {
+  const svgCard = event.target.closest('.card');
+  const rawSvg = svgCard?.dataset.rawSvg;
+
+  if (!rawSvg) {
+    console.error('SVG content not found');
+    return;
+  }
+
+  downloadSvg(rawSvg, svgCard.dataset.filename);
+};
+
+export const setupCardButtons = () => {
   document.addEventListener('click', (event) => {
     if (event.target.closest('button.copy')) {
       copySvg(event);
+    } else if (event.target.closest('button.download')) {
+      downloadCardSvg(event);
     }
   });
 };

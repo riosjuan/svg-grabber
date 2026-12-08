@@ -30,8 +30,8 @@ export const attachTooltipHandlers = (target, tooltip) => {
   const show = () => showTooltip(tooltip, target);
   const hide = () => hideTooltip(tooltip);
 
-  target.addEventListener('mouseover', show);
-  target.addEventListener('mouseout', hide);
+  target.addEventListener('pointerenter', show);
+  target.addEventListener('pointerleave', hide);
   target.addEventListener('focus', show);
   target.addEventListener('blur', hide);
 };

@@ -24,11 +24,8 @@ const applyTheme = (theme) => {
 
 export const setupThemeToggle = () => {
   const initialTheme = getSavedTheme() || getSystemTheme();
+  // Only an explicit toggle is saved, so the system theme is followed until then.
   applyTheme(initialTheme);
-
-  if (!getSavedTheme()) {
-    window.localStorage.setItem(THEME_STORAGE_KEY, initialTheme);
-  }
 
   const toggle = document.querySelector(themeToggleSelector);
   if (!toggle) return;
