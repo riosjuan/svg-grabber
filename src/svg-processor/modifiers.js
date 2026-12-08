@@ -77,8 +77,13 @@ export const applyInheritedPaint = (sourceNode, clonedNode) => {
       }
     });
 
-    if (!clonedNode.hasAttribute('color') && CURRENT_COLOR_PATTERN.test(clonedNode.outerHTML)) {
-      clonedNode.setAttribute('color', computedStyle.getPropertyValue('color'));
+    const color = computedStyle.getPropertyValue('color');
+    if (
+      color &&
+      !clonedNode.hasAttribute('color') &&
+      CURRENT_COLOR_PATTERN.test(clonedNode.outerHTML)
+    ) {
+      clonedNode.setAttribute('color', color);
     }
   } catch (error) {
     console.error('Error applying inherited paint:', error);

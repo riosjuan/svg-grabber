@@ -3,7 +3,6 @@ import prettier from 'eslint-config-prettier';
 
 const browserGlobals = {
   Blob: 'readonly',
-  CSS: 'readonly',
   DOMParser: 'readonly',
   FileReader: 'readonly',
   HTMLAnchorElement: 'readonly',
@@ -30,10 +29,10 @@ const browserGlobals = {
 };
 
 const nodeGlobals = {
-  __dirname: 'readonly',
   console: 'readonly',
   global: 'readonly',
   process: 'readonly',
+  URL: 'readonly',
 };
 
 export default [
@@ -58,7 +57,7 @@ export default [
     },
   },
   {
-    files: ['vite.config.js', 'vite.content.config.js', 'eslint.config.js'],
+    files: ['vite.config.js', 'vite.content.config.js', 'eslint.config.js', 'scripts/**/*.js'],
     languageOptions: {
       globals: nodeGlobals,
     },

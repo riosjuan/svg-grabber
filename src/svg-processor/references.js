@@ -30,8 +30,9 @@ const hasExternalUseReference = (svgNode) =>
     return Boolean(href) && !href.startsWith('#');
   });
 
+// Compares ids directly, so ids with special characters need no escaping.
 const hasElementWithId = (root, id) =>
-  root.id === id || Boolean(root.querySelector(`[id="${CSS.escape(id)}"]`));
+  root.id === id || Array.from(root.querySelectorAll('[id]')).some((element) => element.id === id);
 
 const getOrCreateDefs = (svgNode) => {
   const existingDefs = Array.from(svgNode.children).find((child) => child.localName === 'defs');

@@ -1,8 +1,10 @@
 # AGENTS Guide for svg-grabber
+
 This file is for agentic coding assistants working in this repository.
 Follow these conventions unless the user explicitly asks otherwise.
 
 ## Project Snapshot
+
 - Project type: Chrome Extension (Manifest V3) built with Vite.
 - Language: JavaScript (ES modules), CSS, and HTML in `public/`.
 - Package manager: npm (`package-lock.json` is present).
@@ -10,6 +12,7 @@ Follow these conventions unless the user explicitly asks otherwise.
 - Build output: `dist/`.
 
 ## Repository Layout
+
 - `src/background.js`: extension service worker entry.
 - `src/content.js`: injected content script entry.
 - `src/svg-core/manager.js`: extension UI manager entry.
@@ -24,36 +27,47 @@ Follow these conventions unless the user explicitly asks otherwise.
 - `vite.content.config.js`: separate IIFE build for the injected `content.js`.
 
 ## Build, Lint, Format, and Test Commands
+
 Run commands from the repository root.
 
 ### Setup
+
 - `npm install` - Install dependencies.
 
 ### Development
+
 - `npm run dev` - Start Vite dev server.
 
 ### Production Build
+
 - `npm run build` - Build extension bundle into `dist/`.
 
 ### Lint
-- `npx eslint .` - Lint the full repository.
+
+- `npm run lint` - Lint the full repository.
 - `npx eslint src/**/*.js` - Lint only source JavaScript.
 
 ### Format
-- `npx prettier --check .` - Check formatting.
-- `npx prettier --write .` - Apply formatting fixes.
+
+- `npm run format:check` - Check formatting.
+- `npm run format` - Apply formatting fixes.
 
 ### Tests
-- No automated test runner is currently configured in `package.json`.
-- No test files currently exist in the repository.
-- Single-test command is not available yet.
 
-### If You Add Tests Later
-- Add scripts such as `test` and `test:watch` to `package.json`.
-- Document an exact single-test command (example pattern: `npm run test -- path/to/test-file`).
-- Update this AGENTS file with exact commands once a framework is installed.
+- Framework: Vitest with the jsdom environment (configured in `vite.config.js`).
+- `npm test` - Run all tests once.
+- `npm run test:watch` - Run tests in watch mode.
+- `npm test -- src/svg-processor/references.test.js` - Run a single test file.
+- Test files live next to the code they cover as `*.test.js`.
+- jsdom lacks some browser APIs (for example `CSS.escape` and pseudo-element computed styles); mock them or avoid them in code under test.
+
+### Versioning
+
+- `npm version patch --no-git-tag-version` - Bump the version; the `version` script syncs `public/manifest.json`.
+- The build fails if `package.json` and `public/manifest.json` versions differ.
 
 ## Manual Verification (Current)
+
 - Run `npm run build`.
 - Load unpacked extension from `dist/` in Chrome.
 - Click the extension on pages with inline and external SVGs.
@@ -61,6 +75,7 @@ Run commands from the repository root.
 - Confirm no console errors in page context and extension UI.
 
 ## Code Style and Formatting
+
 - Indentation: 2 spaces.
 - Semicolons: required.
 - Quotes: single quotes in JavaScript.
@@ -70,6 +85,7 @@ Run commands from the repository root.
 - Source of truth for formatting: `.prettierrc.json`.
 
 ## ESLint Rules (Current)
+
 Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-config-prettier`.
 
 - `no-unused-vars`: `warn`.
@@ -79,6 +95,7 @@ Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-conf
 - Keep logs actionable; do not remove useful diagnostics blindly.
 
 ## Imports and Exports
+
 - Prefer relative imports inside `src/`.
 - Keep extensionless local imports (for example `./helpers`).
 - Order imports by origin: external packages first, then internal modules.
@@ -86,6 +103,7 @@ Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-conf
 - Use existing barrel files (`index.js`) when a folder already follows that pattern.
 
 ## Naming Conventions
+
 - Filenames: kebab-case (example: `gallery-handler.js`).
 - Variables and functions: camelCase.
 - Constants and error string constants: UPPER_SNAKE_CASE.
@@ -93,6 +111,7 @@ Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-conf
 - Event setup/handlers: action-oriented names (`setupCopyButtons`, `copySvg`).
 
 ## Types and Data Contracts
+
 - Codebase is plain JavaScript, not TypeScript.
 - Use runtime guards at boundaries (DOM nodes, runtime messages, fetch results).
 - Validate assumptions early (array inputs, node types, response status).
@@ -100,6 +119,7 @@ Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-conf
 - Preserve message contracts between content script, background script, and manager.
 
 ## Error Handling
+
 - Wrap async and parsing operations in `try/catch` when failure is expected.
 - Emit clear, contextual error messages.
 - Fail soft in UI paths; avoid uncaught exceptions that break rendering.
@@ -107,6 +127,7 @@ Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-conf
 - Avoid silently swallowing errors unless there is a deliberate fallback.
 
 ## Chrome Extension Practices
+
 - Mirror extension behavior/permission changes in `public/manifest.json`.
 - Keep permission scope minimal.
 - Keep runtime message types explicit and stable.
@@ -114,6 +135,7 @@ Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-conf
 - Treat page-derived SVG as untrusted input and sanitize before rendering previews.
 
 ## CSS and UI Conventions
+
 - Update `src/styles/tokens.css` before introducing raw reusable values.
 - Respect existing cascade layers defined in `src/styles.css`.
 - Keep component styles in `src/styles/components/`.
@@ -121,6 +143,7 @@ Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-conf
 - Maintain accessibility basics: labels, focus states, and semantic controls.
 
 ## Agent Workflow Expectations
+
 - Make minimal, focused changes scoped to the request.
 - Avoid broad refactors unless explicitly requested.
 - Do not rewrite unrelated files.
@@ -129,12 +152,14 @@ Configured in `eslint.config.js` with `@eslint/js` recommended plus `eslint-conf
 - Keep behavior backward-compatible unless the task requires change.
 
 ## Commit and PR Guidance
+
 - Commit messages: short, imperative, sentence case.
 - Example messages: `Improve SVG sanitization`, `Update filename fallback behavior`.
 - PR descriptions should include: what changed, why, user-visible impact, and manual verification.
 - Include screenshots or recordings for UI changes.
 
 ## Cursor/Copilot Rule Files Check
+
 The following rule sources were checked and are currently absent:
 
 - `.cursorrules`

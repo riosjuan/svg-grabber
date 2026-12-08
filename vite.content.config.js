@@ -9,7 +9,7 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: false,
     lib: {
-      entry: resolve(__dirname, 'src/content.js'),
+      entry: resolve(import.meta.dirname, 'src/content.js'),
       formats: ['iife'],
       name: 'svgGrabberContent',
       fileName: () => 'content.js',

@@ -8,14 +8,10 @@ Easily preview and extract all SVG assets from any website. With svg-grabber, yo
 
 svg-grabber uses the following libraries:
 
-- **FileSaver.js**  
-   Copyright © 2016 [Eli Grey](https://eligrey.com)  
-   https://github.com/eligrey/FileSaver.js  
-   [MIT License](https://github.com/eligrey/FileSaver.js/blob/master/LICENSE.md)
-- **Data Driven Documents**  
-   Copyright © 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso  
-   https://stuk.github.io/jszip  
-   [MIT License](https://github.com/Stuk/jszip/blob/master/LICENSE.markdown)
+- **JSZip**  
+  Copyright © 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso  
+  https://stuk.github.io/jszip  
+  [MIT License](https://github.com/Stuk/jszip/blob/master/LICENSE.markdown)
 
 ## Contributing
 

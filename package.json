@@ -2,11 +2,16 @@
   "name": "svg-grabber",
   "version": "2.3.5",
   "description": "This is a Chrome extension to preview and download all the svg assets from a website.",
-  "main": "index.js",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --config vite.content.config.js"
+    "build": "vite build && vite build --config vite.content.config.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "version": "node scripts/sync-manifest-version.js && git add public/manifest.json"
   },
   "keywords": [],
   "author": "",
@@ -15,7 +20,10 @@
     "@eslint/js": "^9.11.1",
     "eslint": "^9.11.1",
     "eslint-config-prettier": "^9.1.0",
-    "vite": "^8.0.3"
+    "jsdom": "^29.1.1",
+    "prettier": "^3.10.2",
+    "vite": "^8.0.3",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "jszip": "^3.10.1"
