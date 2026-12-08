@@ -8,4 +8,3 @@ export const isSVGElement = (node) => {
     throw new Error(ERROR_NOT_SVG_ELEMENT);
   }
 };
-

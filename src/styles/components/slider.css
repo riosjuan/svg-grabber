@@ -46,16 +46,12 @@
 
   .slider__range::-webkit-slider-thumb:hover {
     background: var(--color-accent-hover);
-    box-shadow:
-      var(--thumb-outline),
-      var(--shadow-elevation-low);
+    box-shadow: var(--thumb-outline), var(--shadow-elevation-low);
   }
 
   .slider__range:active::-webkit-slider-thumb {
     background: var(--color-accent);
-    box-shadow:
-      var(--thumb-outline),
-      var(--shadow-elevation-low);
+    box-shadow: var(--thumb-outline), var(--shadow-elevation-low);
   }
 
   .slider__range:focus-visible::-webkit-slider-thumb {
