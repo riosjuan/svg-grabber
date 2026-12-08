@@ -44,6 +44,12 @@ export const initTooltip = (target) => {
   const tooltipId = target.dataset.tooltipId || `${target.id || 'tooltip'}-hint`;
   const tooltip = createTooltip(tooltipId, text);
 
+  // Explicit anchor names; the implicit anchor from showPopover({ source })
+  // is not reliable, which leaves anchor() unresolved and the tooltip unplaced.
+  const anchorName = `--${tooltipId}`;
+  target.style.setProperty('anchor-name', anchorName);
+  tooltip.style.setProperty('position-anchor', anchorName);
+
   target.dataset.tooltipId = tooltipId;
   target.setAttribute('aria-describedby', tooltipId);
   target.append(tooltip);
