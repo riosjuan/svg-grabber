@@ -14,8 +14,8 @@
     "version": "node scripts/sync-manifest-version.js && git add public/manifest.json"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Juan Rios (https://www.juanrios.me/)",
+  "license": "MIT",
   "devDependencies": {
     "@eslint/js": "^9.11.1",
     "eslint": "^9.11.1",
