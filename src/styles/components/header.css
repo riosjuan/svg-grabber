@@ -49,6 +49,14 @@
     inline-size: 1px;
   }
 
+  /* View settings cluster tighter; Download all stands apart. */
+  .header__view-controls {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) / 2);
+  }
+
   .header__controls {
     display: flex;
     align-items: center;

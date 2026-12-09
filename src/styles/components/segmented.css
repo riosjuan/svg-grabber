@@ -67,8 +67,8 @@
     z-index: 1;
 
     svg {
-      block-size: 1.125rem;
-      inline-size: 1.125rem;
+      block-size: 1.25rem;
+      inline-size: 1.25rem;
     }
 
     &:hover,
@@ -86,22 +86,17 @@
     }
   }
 
-  /* Swatch variant: square options and a frame instead of a pill. */
+  /* Swatch variant: square options; the shared pill shows around the swatch. */
   .segmented--swatches {
     --option-width: var(--option-size);
-
-    &::before {
-      background-color: transparent;
-      box-shadow: inset 0 0 0 2px var(--color-ink-darkest);
-    }
   }
 
   .segmented__swatch {
     background-color: oklch(var(--swatch-lightness) 0 0);
-    block-size: 1.375rem;
+    block-size: 1.25rem;
     border-radius: calc(var(--border-radius) / 2);
     box-shadow: inset 0 0 0 1px var(--color-border);
-    inline-size: 1.375rem;
+    inline-size: 1.25rem;
   }
 
   @media (prefers-reduced-motion: reduce) {

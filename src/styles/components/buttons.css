@@ -61,6 +61,19 @@
     }
   }
 
+  /* Quiet icon button on the same soft track as the segmented controls. */
+  .btn--track {
+    --icon-size: 1.25rem;
+
+    background-color: var(--color-segmented-track);
+    color: var(--color-ink-medium);
+
+    &:hover {
+      background-color: var(--color-segmented-track);
+      color: var(--color-ink-darkest);
+    }
+  }
+
   .btn--small {
     --button-size: 1.5rem;
     --icon-size: 1rem;

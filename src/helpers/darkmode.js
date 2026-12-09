@@ -1,4 +1,4 @@
-// import { moonIcon, sunIcon } from '../svg-core/icons';
+import { moonIcon, sunIcon } from '../svg-core/icons';
 
 const THEME_STORAGE_KEY = 'theme-preference';
 const themeToggleSelector = '.btn--theme-toggle';
@@ -12,9 +12,12 @@ const updateToggle = (theme) => {
   const toggle = document.querySelector(themeToggleSelector);
   if (!toggle) return;
 
-  toggle.innerHTML = theme === 'dark' ? 'Switch to Light' : 'Switch to Dark';
-  toggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-  toggle.setAttribute('aria-label', 'Toggle color theme');
+  // The icon and label show the theme a click switches to.
+  const isDark = theme === 'dark';
+  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  toggle.innerHTML = isDark ? sunIcon : moonIcon;
+  toggle.setAttribute('aria-label', label);
+  toggle.title = label;
 };
 
 const applyTheme = (theme) => {
