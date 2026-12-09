@@ -1,0 +1,112 @@
+@layer components {
+  /*
+   * Radio group drawn as a segmented control: a soft track with one indicator
+   * that slides to the checked option. Supports up to 5 options.
+   */
+  .segmented {
+    --track-padding: 0.1875rem;
+    --control-size: 2.5rem;
+    --option-size: calc(var(--control-size) - var(--track-padding) * 2);
+    --option-width: calc(var(--option-size) + 0.25rem);
+    --option-gap: 0.125rem;
+    --option-radius: calc(var(--border-radius) - var(--track-padding) / 2);
+    --selected-index: 0;
+
+    background-color: var(--color-segmented-track);
+    border: none;
+    border-radius: var(--border-radius);
+    display: flex;
+    gap: var(--option-gap);
+    margin: 0;
+    padding: var(--track-padding);
+    position: relative;
+
+    /* The sliding indicator: a raised pill by default. */
+    &::before {
+      background-color: var(--color-paper);
+      block-size: var(--option-size);
+      border-radius: var(--option-radius);
+      box-shadow: var(--shadow-elevation-low);
+      content: '';
+      inline-size: var(--option-width);
+      inset-block-start: var(--track-padding);
+      inset-inline-start: var(--track-padding);
+      position: absolute;
+      transition: translate 0.2s ease-out;
+      translate: calc(var(--selected-index) * (var(--option-width) + var(--option-gap))) 0;
+    }
+  }
+
+  .segmented:has(> :nth-child(2 of .segmented__option) :checked) {
+    --selected-index: 1;
+  }
+
+  .segmented:has(> :nth-child(3 of .segmented__option) :checked) {
+    --selected-index: 2;
+  }
+
+  .segmented:has(> :nth-child(4 of .segmented__option) :checked) {
+    --selected-index: 3;
+  }
+
+  .segmented:has(> :nth-child(5 of .segmented__option) :checked) {
+    --selected-index: 4;
+  }
+
+  .segmented__option {
+    align-items: center;
+    block-size: var(--option-size);
+    border-radius: var(--option-radius);
+    color: var(--color-ink-medium);
+    cursor: pointer;
+    display: inline-flex;
+    inline-size: var(--option-width);
+    justify-content: center;
+    position: relative;
+    transition: color 0.15s ease-out;
+    z-index: 1;
+
+    svg {
+      block-size: 1.125rem;
+      inline-size: 1.125rem;
+    }
+
+    &:hover,
+    &:has(:checked) {
+      color: var(--color-ink-darkest);
+    }
+
+    &:has(:checked) {
+      cursor: default;
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--focus-ring-size, 2px) solid var(--color-accent);
+      outline-offset: var(--focus-ring-offset, 1px);
+    }
+  }
+
+  /* Swatch variant: square options and a frame instead of a pill. */
+  .segmented--swatches {
+    --option-width: var(--option-size);
+
+    &::before {
+      background-color: transparent;
+      box-shadow: inset 0 0 0 2px var(--color-ink-darkest);
+    }
+  }
+
+  .segmented__swatch {
+    background-color: oklch(var(--swatch-lightness) 0 0);
+    block-size: 1.375rem;
+    border-radius: calc(var(--border-radius) / 2);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+    inline-size: 1.375rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segmented::before {
+      transition: none;
+    }
+  }
+}

@@ -10,6 +10,13 @@ import { setSvgUrl, setupCardButtons, showLoadError } from './gallery-handler';
 const DEFAULT_NAME = 'collection';
 const GET_SVGS_MESSAGE_TYPE = 'get_svgs';
 const REQUEST_ID_PARAM = 'request';
+const CARD_SIZE_STORAGE_KEY = 'card-size';
+const CARD_SIZES = ['small', 'medium', 'large'];
+const DEFAULT_CARD_SIZE = 'medium';
+const PREVIEW_BG_STORAGE_KEY = 'preview-bg';
+const LEGACY_PREVIEW_BG_STORAGE_KEY = 'preview-bg-lightness';
+const PREVIEW_BG_LIGHTNESS_VALUES = ['100', '75', '50', '25', '0'];
+const DEFAULT_PREVIEW_BG_LIGHTNESS = '0';
 let lastSourceLabel = DEFAULT_NAME;
 
 const getSourceLabel = (pageUrl) => {
@@ -48,27 +55,67 @@ const setupDownloadAllButton = () => {
   });
 };
 
+// Older versions stored a slider value, where lightness = 100 - value.
+const migrateLegacyPreviewBackground = () => {
+  const legacyValue = Number.parseInt(
+    window.localStorage.getItem(LEGACY_PREVIEW_BG_STORAGE_KEY) ?? '',
+    10
+  );
+  window.localStorage.removeItem(LEGACY_PREVIEW_BG_STORAGE_KEY);
+  if (Number.isNaN(legacyValue)) return null;
+
+  const lightness = 100 - legacyValue;
+  const nearest = PREVIEW_BG_LIGHTNESS_VALUES.reduce((best, value) =>
+    Math.abs(Number(value) - lightness) < Math.abs(Number(best) - lightness) ? value : best
+  );
+  window.localStorage.setItem(PREVIEW_BG_STORAGE_KEY, nearest);
+  return nearest;
+};
+
 const setupPreviewBackgroundControl = () => {
-  const slider = document.getElementById('preview-bg');
-  if (!slider) return;
+  const options = document.querySelectorAll('input[name="preview-bg"]');
+  if (options.length === 0) return;
 
-  const storedValue = window.localStorage.getItem('preview-bg-lightness');
-  const initialValue = storedValue || '100';
-  slider.value = initialValue;
-
-  const applyPreviewBackground = (value) => {
-    const lightness = 100 - Number.parseInt(value, 10);
-    if (Number.isNaN(lightness)) return;
+  const applyPreviewBackground = (lightness) => {
     document.documentElement.style.setProperty('--svg-preview-bg', `oklch(${lightness}% 0% 0)`);
   };
 
-  applyPreviewBackground(slider.value);
-
-  slider.addEventListener('input', (event) => {
-    const { value } = event.target;
-    applyPreviewBackground(value);
-    window.localStorage.setItem('preview-bg-lightness', value);
+  const storedValue =
+    window.localStorage.getItem(PREVIEW_BG_STORAGE_KEY) ?? migrateLegacyPreviewBackground();
+  const initialValue = PREVIEW_BG_LIGHTNESS_VALUES.includes(storedValue)
+    ? storedValue
+    : DEFAULT_PREVIEW_BG_LIGHTNESS;
+  options.forEach((option) => {
+    option.checked = option.value === initialValue;
+    option.addEventListener('change', () => {
+      if (!option.checked) return;
+      applyPreviewBackground(option.value);
+      window.localStorage.setItem(PREVIEW_BG_STORAGE_KEY, option.value);
+    });
   });
+  applyPreviewBackground(initialValue);
+};
+
+const setupCardSizeControl = () => {
+  const gallery = document.getElementById('gallery-svg');
+  const options = document.querySelectorAll('input[name="card-size"]');
+  if (!gallery || options.length === 0) return;
+
+  const applyCardSize = (size) => {
+    CARD_SIZES.forEach((name) => gallery.classList.toggle(`gallery--${name}`, name === size));
+  };
+
+  const storedSize = window.localStorage.getItem(CARD_SIZE_STORAGE_KEY);
+  const initialSize = CARD_SIZES.includes(storedSize) ? storedSize : DEFAULT_CARD_SIZE;
+  options.forEach((option) => {
+    option.checked = option.value === initialSize;
+    option.addEventListener('change', () => {
+      if (!option.checked) return;
+      applyCardSize(option.value);
+      window.localStorage.setItem(CARD_SIZE_STORAGE_KEY, option.value);
+    });
+  });
+  applyCardSize(initialSize);
 };
 
 // Ask the background script for the SVGs collected for this tab.
@@ -102,6 +149,7 @@ const initializePage = () => {
   setupDownloadAllButton();
   setupCardButtons();
   setupPreviewBackgroundControl();
+  setupCardSizeControl();
   loadSvgs();
 };
 

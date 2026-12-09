@@ -29,21 +29,93 @@
       <span class="header__divider" aria-hidden="true"></span>
       <a id="sender-url" class="header__source-page" href="">Source page</a>
       <div class="header__controls hidden">
-        <div class="slider">
-          <label class="sr-only" for="preview-bg">Background brightness</label>
-          <span id="preview-bg-light-label" class="sr-only">White</span>
-          <input
-            class="slider__range"
-            id="preview-bg"
-            type="range"
-            min="0"
-            max="100"
-            value="100"
-            step="1"
-            aria-describedby="preview-bg-light-label preview-bg-dark-label"
-          />
-          <span id="preview-bg-dark-label" class="sr-only">Black</span>
-        </div>
+        <fieldset class="segmented">
+          <legend class="sr-only">Card size</legend>
+          <label class="segmented__option" title="Small cards">
+            <input class="sr-only" type="radio" name="card-size" value="small" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="4" height="4" x="3" y="3" rx="1" />
+              <rect width="4" height="4" x="10" y="3" rx="1" />
+              <rect width="4" height="4" x="17" y="3" rx="1" />
+              <rect width="4" height="4" x="3" y="10" rx="1" />
+              <rect width="4" height="4" x="10" y="10" rx="1" />
+              <rect width="4" height="4" x="17" y="10" rx="1" />
+              <rect width="4" height="4" x="3" y="17" rx="1" />
+              <rect width="4" height="4" x="10" y="17" rx="1" />
+              <rect width="4" height="4" x="17" y="17" rx="1" />
+            </svg>
+            <span class="sr-only">Small</span>
+          </label>
+          <label class="segmented__option" title="Medium cards">
+            <input class="sr-only" type="radio" name="card-size" value="medium" checked />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="7" height="7" x="3" y="3" rx="1" />
+              <rect width="7" height="7" x="14" y="3" rx="1" />
+              <rect width="7" height="7" x="14" y="14" rx="1" />
+              <rect width="7" height="7" x="3" y="14" rx="1" />
+            </svg>
+            <span class="sr-only">Medium</span>
+          </label>
+          <label class="segmented__option" title="Large cards">
+            <input class="sr-only" type="radio" name="card-size" value="large" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+            </svg>
+            <span class="sr-only">Large</span>
+          </label>
+        </fieldset>
+        <fieldset class="segmented segmented--swatches">
+          <legend class="sr-only">Preview background</legend>
+          <label class="segmented__option" title="White" style="--swatch-lightness: 100%">
+            <input class="sr-only" type="radio" name="preview-bg" value="100" />
+            <span class="segmented__swatch" aria-hidden="true"></span>
+            <span class="sr-only">White</span>
+          </label>
+          <label class="segmented__option" title="Light gray" style="--swatch-lightness: 75%">
+            <input class="sr-only" type="radio" name="preview-bg" value="75" />
+            <span class="segmented__swatch" aria-hidden="true"></span>
+            <span class="sr-only">Light gray</span>
+          </label>
+          <label class="segmented__option" title="Gray" style="--swatch-lightness: 50%">
+            <input class="sr-only" type="radio" name="preview-bg" value="50" />
+            <span class="segmented__swatch" aria-hidden="true"></span>
+            <span class="sr-only">Gray</span>
+          </label>
+          <label class="segmented__option" title="Dark gray" style="--swatch-lightness: 25%">
+            <input class="sr-only" type="radio" name="preview-bg" value="25" />
+            <span class="segmented__swatch" aria-hidden="true"></span>
+            <span class="sr-only">Dark gray</span>
+          </label>
+          <label class="segmented__option" title="Black" style="--swatch-lightness: 0%">
+            <input class="sr-only" type="radio" name="preview-bg" value="0" checked />
+            <span class="segmented__swatch" aria-hidden="true"></span>
+            <span class="sr-only">Black</span>
+          </label>
+        </fieldset>
         <button
           type="button"
           class="btn btn--outline btn--theme-toggle"

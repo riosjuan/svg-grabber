@@ -1,27 +1,21 @@
 @layer components {
   .card {
-    background-color: var(--color-paper);
     border-radius: calc(var(--border-radius) * 2);
     border: var(--border);
     /* Skip rendering offscreen cards on pages with hundreds of SVGs. */
-    contain-intrinsic-size: auto 20rem;
+    contain-intrinsic-size: auto var(--max-card-width);
     content-visibility: auto;
-    display: flex;
-    flex-flow: column;
-    gap: var(--spacing);
-    justify-content: space-between;
-    max-width: max(var(--max-card-width), 80%);
-    padding: var(--spacing);
+    position: relative;
   }
 
-  .card__content {
+  .card__preview {
     align-items: center;
+    background-color: var(--svg-preview-bg);
+    border-radius: inherit;
     color: var(--color-ink-black);
     display: flex;
     justify-content: center;
-    background-color: var(--svg-preview-bg);
-    border-radius: var(--border-radius);
-    padding: var(--spacing);
+    padding: var(--card-padding);
 
     img {
       aspect-ratio: 1;
@@ -31,9 +25,28 @@
     }
   }
 
+  /* Toolbar in the preview's bottom-right corner; its tooltips open below the card. */
   .card__actions {
+    background-color: var(--color-paper);
+    border-radius: var(--border-radius);
+    border: var(--border);
     display: flex;
-    justify-content: flex-end;
-    gap: calc(var(--spacing) / 4);
+    gap: calc(var(--spacing) / 8);
+    inset: auto calc(var(--spacing) / 4) calc(var(--spacing) / 4) auto;
+    opacity: 0;
+    position: absolute;
+    transition: opacity 0.15s ease-out;
+  }
+
+  /* Shown on hover, on keyboard focus, and while the copy feedback tooltip is open. */
+  .card:is(:hover, :has(:focus-visible), :has(.tooltip:popover-open)) .card__actions {
+    opacity: 1;
+  }
+
+  /* Touch screens have no hover, so keep the toolbar visible. */
+  @media (hover: none) {
+    .card__actions {
+      opacity: 1;
+    }
   }
 }

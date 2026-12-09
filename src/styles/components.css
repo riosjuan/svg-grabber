@@ -4,6 +4,6 @@
 @import url('./components/gallery.css') layer(components);
 @import url('./components/header.css') layer(components);
 @import url('./components/logo.css') layer(components);
-@import url('./components/slider.css') layer(components);
+@import url('./components/segmented.css') layer(components);
 @import url('./components/source.css') layer(components);
 @import url('./components/tooltips.css') layer(components);

@@ -22,7 +22,6 @@ const getElements = () => ({
   svgGallery: document.getElementById('gallery-svg'),
   controls: document.querySelector('.header__controls'),
   downloadAllButton: document.querySelector('.btn--download-all'),
-  previewControls: document.querySelector('.slider'),
 });
 
 const SVG_DATA_URL_PREFIX = 'data:image/svg+xml;charset=utf-8,';
@@ -67,7 +66,7 @@ const createSvgCard = (svg, filename, index) => {
   element.dataset.filename = filename;
 
   const content = document.createElement('div');
-  content.classList.add('card__content');
+  content.classList.add('card__preview');
   content.append(createSvgPreview(svg));
 
   const actions = document.createElement('div');

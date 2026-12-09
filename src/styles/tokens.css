@@ -63,6 +63,10 @@
 
     /* Component colors */
     --svg-preview-bg: oklch(70% 0% 0);
+    --color-segmented-track: light-dark(
+      oklch(var(--lch-ink-lighter) / 0.5),
+      oklch(var(--lch-ink-darker) / 0.5)
+    );
 
     /* Shadow */
     --shadow-elevation-low:

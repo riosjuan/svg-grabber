@@ -1,11 +1,24 @@
 @layer components {
   .gallery {
     --max-card-width: 16rem;
+    --card-padding: var(--spacing);
 
     align-content: stretch;
     display: grid;
     gap: var(--spacing);
     grid-template-columns: repeat(auto-fill, minmax(var(--max-card-width), 1fr));
     grid-template-rows: auto;
+  }
+
+  .gallery--small {
+    --max-card-width: 8rem;
+    --card-padding: calc(var(--spacing) / 2);
+
+    gap: calc(var(--spacing) / 2);
+  }
+
+  .gallery--large {
+    --max-card-width: 24rem;
+    --card-padding: calc(var(--spacing) * 1.5);
   }
 }
