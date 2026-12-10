@@ -68,6 +68,7 @@
       oklch(var(--lch-ink-lighter) / 0.5),
       oklch(var(--lch-ink-darker) / 0.5)
     );
+    --color-segmented-indicator: light-dark(oklch(var(--lch-white)), oklch(var(--lch-ink-dark)));
 
     /* Shadow */
     --shadow-elevation-low:

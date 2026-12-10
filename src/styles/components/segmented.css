@@ -23,7 +23,7 @@
 
     /* The sliding indicator: a raised pill by default. */
     &::before {
-      background-color: var(--color-paper);
+      background-color: var(--color-segmented-indicator);
       block-size: var(--option-size);
       border-radius: var(--option-radius);
       box-shadow: var(--shadow-elevation-low);
