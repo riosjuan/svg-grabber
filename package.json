@@ -11,6 +11,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "store-assets": "npm run build && node scripts/render-store-assets.js",
     "version": "node scripts/sync-manifest-version.js && git add public/manifest.json"
   },
   "keywords": [],

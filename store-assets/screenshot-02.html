@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>screenshot-02</title>
+    <link rel="stylesheet" href="frame.css" />
+    <style>
+      body {
+        block-size: 800px;
+        inline-size: 1280px;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="caption" style="left: 80px; top: 600px">
+      Copy the SVG code and use it right<br />in Figma, Sketch, or Framer
+    </p>
+    <div class="window"></div>
+    <img class="cursor" src="assets/pointer.png" alt="" />
+    <script src="stage.js"></script>
+    <script>
+      stageImage({
+        frame: { left: -695, top: -481, width: 1700, height: 1000, scale: 1 },
+        hover: 'card-copy',
+        near: [840, 300],
+      });
+    </script>
+  </body>
+</html>

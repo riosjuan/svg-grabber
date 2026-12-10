@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>screenshot-03</title>
+    <link rel="stylesheet" href="frame.css" />
+    <style>
+      body {
+        block-size: 800px;
+        inline-size: 1280px;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="caption" style="left: 80px; top: 56px">
+      Easily download all SVGs<br />from any website
+    </p>
+    <div class="window"></div>
+    <img class="cursor" src="assets/pointer.png" alt="" />
+    <script src="stage.js"></script>
+    <script>
+      stageImage({
+        frame: { left: -695, top: 224, width: 1700, height: 700, scale: 1 },
+        hover: 'download-all',
+      });
+    </script>
+  </body>
+</html>

@@ -42,6 +42,12 @@ Run commands from the repository root.
 
 - `npm run build` - Build extension bundle into `dist/`.
 
+### Store Images
+
+- `npm run store-assets` - Build, then render the Chrome Web Store images into `images/`.
+- Templates live in `store-assets/`; `scripts/render-store-assets.js` serves them with `dist/` and screenshots them with headless Chrome (set `CHROME_PATH` if Chrome is not in `/Applications`).
+- The gallery shows the real built UI with sample Lucide icons from `store-assets/sample-icons.json`.
+
 ### Lint
 
 - `npm run lint` - Lint the full repository.

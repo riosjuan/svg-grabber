@@ -28,6 +28,11 @@ const browserGlobals = {
   window: 'readonly',
 };
 
+const storeAssetGlobals = {
+  ...browserGlobals,
+  PointerEvent: 'readonly',
+};
+
 const nodeGlobals = {
   console: 'readonly',
   global: 'readonly',
@@ -54,6 +59,12 @@ export default [
     files: ['src/**/*.js'],
     languageOptions: {
       globals: browserGlobals,
+    },
+  },
+  {
+    files: ['store-assets/**/*.js'],
+    languageOptions: {
+      globals: storeAssetGlobals,
     },
   },
   {

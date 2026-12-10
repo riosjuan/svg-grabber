@@ -1,0 +1,212 @@
+/* Shared styles for the store image templates: canvas, captions, and the browser window. */
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('assets/InstrumentSans.ttf') format('truetype');
+  font-stretch: 75% 100%;
+  font-weight: 400 700;
+}
+
+:root {
+  --blue: oklch(46% 0.3 265);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--blue);
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+  position: relative;
+}
+
+.brand {
+  position: absolute;
+}
+
+.brand img {
+  display: block;
+}
+
+.caption {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  position: absolute;
+}
+
+.cursor {
+  display: none;
+  position: absolute;
+  z-index: 2;
+}
+
+/* The window is laid out at real size, then scaled; stage.js sets size, position, and scale. */
+.window {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 30px 80px oklch(0% 0 0 / 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: absolute;
+  transform-origin: top left;
+}
+
+.tabs {
+  align-items: flex-end;
+  background: #d3e3fd;
+  block-size: 40px;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding-inline: 14px 10px;
+}
+
+.dots {
+  align-self: center;
+  display: flex;
+  gap: 8px;
+  margin-inline-end: 12px;
+}
+
+.dots span {
+  block-size: 12px;
+  border-radius: 50%;
+  inline-size: 12px;
+}
+
+.tab {
+  align-items: center;
+  block-size: 32px;
+  border-radius: 10px 10px 0 0;
+  color: #1f1f1f;
+  display: flex;
+  flex: none;
+  font-size: 12px;
+  gap: 8px;
+  inline-size: 220px;
+  padding-inline: 12px;
+}
+
+.tab--active {
+  background: #fff;
+}
+
+.tab img {
+  block-size: 16px;
+}
+
+.tab .tab-close {
+  block-size: 14px;
+  margin-inline-start: auto;
+  opacity: 0.8;
+}
+
+.tab-plus {
+  align-self: center;
+  block-size: 18px;
+  margin-inline-start: 6px;
+}
+
+.tab-menu {
+  align-self: center;
+  background: #fff;
+  block-size: 28px;
+  border-radius: 8px;
+  display: grid;
+  inline-size: 28px;
+  margin-inline-start: auto;
+  place-items: center;
+}
+
+.tab-menu img {
+  block-size: 16px;
+}
+
+.toolbar {
+  align-items: center;
+  background: #fff;
+  block-size: 46px;
+  border-block-end: 1px solid #e3e3e3;
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding-inline: 10px;
+}
+
+.toolbar__btn {
+  block-size: 32px;
+  display: grid;
+  flex: none;
+  inline-size: 32px;
+  place-items: center;
+}
+
+.toolbar__btn img {
+  block-size: 18px;
+}
+
+.omnibox {
+  align-items: center;
+  background: #eef2fb;
+  block-size: 34px;
+  border-radius: 17px;
+  color: #474747;
+  display: flex;
+  flex: 1;
+  font-size: 14px;
+  gap: 8px;
+  margin-inline: 6px;
+  min-inline-size: 0;
+  padding-inline: 8px 12px;
+}
+
+.omnibox__chip {
+  align-items: center;
+  background: #fff;
+  block-size: 26px;
+  border-radius: 13px;
+  color: #1f1f1f;
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding-inline: 8px 10px;
+}
+
+.omnibox__chip img {
+  block-size: 16px;
+}
+
+.omnibox__url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.omnibox__star {
+  block-size: 18px;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.avatar {
+  background: linear-gradient(135deg, #f4b36b, #c86b4a);
+  block-size: 24px;
+  border-radius: 50%;
+  flex: none;
+  inline-size: 24px;
+  margin-inline: 4px;
+}
+
+.window iframe {
+  border: 0;
+  display: block;
+  flex: 1;
+  inline-size: 100%;
+}

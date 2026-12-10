@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>marquee</title>
+    <link rel="stylesheet" href="frame.css" />
+    <style>
+      body {
+        block-size: 560px;
+        inline-size: 1400px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="brand" style="left: 95px; top: 239px">
+      <img src="assets/logo-for-dark.svg" alt="svg-grabber" style="block-size: 83px" />
+    </div>
+    <div class="window"></div>
+    <img class="cursor" src="assets/pointer.png" alt="" />
+    <script src="stage.js"></script>
+    <script>
+      stageImage({ frame: { left: 571, top: 80, width: 1700, height: 960, scale: 0.4247 } });
+    </script>
+  </body>
+</html>
