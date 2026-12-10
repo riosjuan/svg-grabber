@@ -7,6 +7,7 @@
     --lch-green: 56% 0.3 145;
     --lch-white: 100% 0% 0;
     --lch-black: 0% 0% 0;
+    --lch-preview-tint: 0.006 265;
 
     --lch-ink-darkest: 26% 0 0;
     --lch-ink-darker: 36% 0 0;
@@ -62,7 +63,7 @@
     );
 
     /* Component colors */
-    --svg-preview-bg: oklch(70% 0% 0);
+    --svg-preview-bg: oklch(70% var(--lch-preview-tint));
     --color-segmented-track: light-dark(
       oklch(var(--lch-ink-lighter) / 0.5),
       oklch(var(--lch-ink-darker) / 0.5)

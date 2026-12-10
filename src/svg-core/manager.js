@@ -76,8 +76,15 @@ const setupPreviewBackgroundControl = () => {
   const options = document.querySelectorAll('input[name="preview-bg"]');
   if (options.length === 0) return;
 
-  const applyPreviewBackground = (lightness) => {
-    document.documentElement.style.setProperty('--svg-preview-bg', `oklch(${lightness}% 0% 0)`);
+  // The swatch label's --swatch-lightness is the source of truth, so the card matches the chip.
+  const applyPreviewBackground = (option) => {
+    const lightness =
+      option.closest('label')?.style.getPropertyValue('--swatch-lightness').trim() ||
+      `${option.value}%`;
+    document.documentElement.style.setProperty(
+      '--svg-preview-bg',
+      `oklch(${lightness} var(--lch-preview-tint))`
+    );
   };
 
   const storedValue =
@@ -89,11 +96,12 @@ const setupPreviewBackgroundControl = () => {
     option.checked = option.value === initialValue;
     option.addEventListener('change', () => {
       if (!option.checked) return;
-      applyPreviewBackground(option.value);
+      applyPreviewBackground(option);
       window.localStorage.setItem(PREVIEW_BG_STORAGE_KEY, option.value);
     });
   });
-  applyPreviewBackground(initialValue);
+  const initialOption = [...options].find((option) => option.value === initialValue);
+  if (initialOption) applyPreviewBackground(initialOption);
 };
 
 const setupCardSizeControl = () => {

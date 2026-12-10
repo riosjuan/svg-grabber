@@ -92,7 +92,7 @@
   }
 
   .segmented__swatch {
-    background-color: oklch(var(--swatch-lightness) 0 0);
+    background-color: oklch(var(--swatch-lightness) var(--lch-preview-tint));
     block-size: 1.25rem;
     border-radius: calc(var(--border-radius) / 2);
     box-shadow: inset 0 0 0 1px var(--color-border);
